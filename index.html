@@ -40,20 +40,20 @@
   <p id="region">A four-day forecast of air quality (PM2.5, PM10, ozone and nitrogen dioxide) and temperature across the UK, with an estimate of how the combination may affect asthma in each region.</p>
   <h3>When the forecast updates</h3>
   <p id="region">The forecast refreshes once a day, at about 11:30 UK time. The first date on the slider is the day the forecast started.</p>
-   <h3>How to use this map</h3>
+  <h3>How to use this map</h3>
   <p id="region">Use the Show menu to switch between PM2.5, PM10, NO₂, ozone and temperature.Use the search box at the top right of the map to look up a UK town or postcode.</p>
   <small>Contains modified Copernicus Atmosphere Monitoring Service information and ECMWF open data (CC BY 4.0).</small>
 </div>
 <div id="map"></div>
 <script>
-mapboxgl.accessToken = 'pk.eyJ1IjoiMDliYXJuZXR0cyIsImEiOiJjbXhzcjVhNmIwOW96MnhzaXUxOGRtZDRqIn0.5VMmWJQcXDlePO8AyleF6Q';
+mapboxgl.accessToken = 'pk.eyJ1IjoiMDliYXJuZXR0cyIsImEiOiJjbXhzeWZubGgwMWY1MzBzN3BjemVuZXBvIn0.W12O1qdEAsKVlg02Tyw-Gw';
 const map = new mapboxgl.Map({ container: 'map', style: 'mapbox://styles/mapbox/light-v11',
   center: [-3.603516,54.762670], zoom: 5.7 });
 const $ = (id) => document.getElementById(id);
         // Add the control to the map.
     map.addControl(
         new MapboxGeocoder({
-            accessToken: 'pk.eyJ1IjoiMDliYXJuZXR0cyIsImEiOiJjbXhzcjVhNmIwOW96MnhzaXUxOGRtZDRqIn0.5VMmWJQcXDlePO8AyleF6Q',
+            accessToken: 'pk.eyJ1IjoiMDliYXJuZXR0cyIsImEiOiJjbXhzeWZubGgwMWY1MzBzN3BjemVuZXBvIn0.W12O1qdEAsKVlg02Tyw-Gw',
             useBrowserFocus: true,
             mapboxgl: mapboxgl
         })
