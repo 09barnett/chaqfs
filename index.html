@@ -59,7 +59,7 @@ map.on('load', async () => {
   const data = await (await fetch('data/forecast.geojson', { cache: 'no-store' })).json();
   map.addSource('forecast', { type: 'geojson', data });
   map.addLayer({ id: 'forecast', type: 'fill', source: 'forecast',
-    paint: { 'fill-opacity': 0.7, 'fill-antialias': false } });
+    paint: { 'fill-opacity': 0.7, 'fill-antialias': true } });
 
   function update() {
     const key = $('variable').value, day = Number($('slider').value);
