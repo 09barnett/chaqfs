@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CHAQFS</title>
+<link href="https://api.mapbox.com/mapbox-gl-js/v3.37.1/mapbox-gl.css" rel="stylesheet">
+<script src="https://api.mapbox.com/mapbox-gl-js/v3.37.1/mapbox-gl.js"></script>
+<script src="https://api.mapbox.com/mapbox-gl-js/plugins/mapbox-gl-geocoder/v5.0.3/mapbox-gl-geocoder.min.js"></script>
+<link rel="stylesheet" href="https://api.mapbox.com/mapbox-gl-js/plugins/mapbox-gl-geocoder/v5.0.3/mapbox-gl-geocoder.css">
+<style>
+  body{margin:0;font:14px system-ui,sans-serif}
+  #map{position:absolute;top:0;bottom:0;left:300px;right:0}
+  #side{position:absolute;top:0;bottom:0;left:0;width:268px;padding:16px;overflow:auto}
+  select,input{width:100%;margin:4px 0 14px}
+  #ramp{height:10px;background:linear-gradient(90deg,#440154,#3b528b,#21918c,#5ec962,#fde725)}
+  #ends{display:flex;justify-content:space-between}
+</style>
+</head>
+<body>
+<div id="side">
+  <h3>Welcome to CHAQFS</h3>
+  <label>Show
+    <select id="variable">
+      <option value="pm25_mean">PM2.5 (µg/m³)</option>
+      <option value="pm10_mean">PM10 (µg/m³)</option>
+      <option value="no2_mean">NO₂ (µg/m³)</option>
+      <option value="o3_mean">Ozone (µg/m³)</option>
+      <option value="t_mean">Mean temperature (°C)</option>
+      <option value="t_max">Max temperature (°C)</option>
+      <option value="t_min">Min temperature (°C)</option>
+    </select>
+  </label>
+  <label>Date: <b id="date">loading…</b>
+    <input id="slider" type="range" min="0" max="3" value="0">
+  </label>
+  <div id="ramp"></div><div id="ends"><span id="lo"></span><span id="hi"></span></div>
+  <hr>
+  <h4>Regional ML forecast</h4>
+  <p id="region">Coming next.</p>
+  <small>Contains modified Copernicus Atmosphere Monitoring Service information and ECMWF open data (CC BY 4.0).</small>
+</div>
+<div id="map"></div>
+<script>
+mapboxgl.accessToken = 'pk.eyJ1IjoiMDliYXJuZXR0cyIsImEiOiJjbXhzcjVhNmIwOW96MnhzaXUxOGRtZDRqIn0.5VMmWJQcXDlePO8AyleF6Q';
+const map = new mapboxgl.Map({ container: 'map', style: 'mapbox://styles/mapbox/light-v11',
+  center: [-3.603516,54.762670], zoom: 5.7 });
+const $ = (id) => document.getElementById(id);
+        // Add the control to the map.
+    map.addControl(
+        new MapboxGeocoder({
+            accessToken: 'pk.eyJ1IjoiMDliYXJuZXR0cyIsImEiOiJjbXhzcjVhNmIwOW96MnhzaXUxOGRtZDRqIn0.5VMmWJQcXDlePO8AyleF6Q',
+            useBrowserFocus: true,
+            mapboxgl: mapboxgl
+        })
+    );
+
+map.on('load', async () => {
+  const data = await (await fetch('data/forecast.geojson', { cache: 'no-store' })).json();
+  map.addSource('forecast', { type: 'geojson', data });
+  map.addLayer({ id: 'forecast', type: 'fill', source: 'forecast',
+    paint: { 'fill-opacity': 0.7, 'fill-antialias': false } });
+
+  function update() {
+    const key = $('variable').value, day = Number($('slider').value);
+    // colour range covers all days, so the days can be compared
+    let lo = Infinity, hi = -Infinity;
+    for (const f of data.features) {
+      lo = Math.min(lo, f.properties[key]);
+      hi = Math.max(hi, f.properties[key]);
+    }
+    if (hi <= lo) hi = lo + 1;
+    const colours = ['#440154', '#3b528b', '#21918c', '#5ec962', '#fde725'];
+    const stops = colours.flatMap((c, i) => [lo + (hi - lo) * i / 4, c]);
+    map.setFilter('forecast', ['==', ['get', 'day'], day]);      // the time slider
+    map.setPaintProperty('forecast', 'fill-color', ['interpolate', ['linear'], ['get', key], ...stops]);
+    $('date').textContent = data.dates[day];
+    $('lo').textContent = lo.toFixed(1);
+    $('hi').textContent = hi.toFixed(1);
+  }
+  $('variable').addEventListener('change', update);
+  $('slider').addEventListener('input', update);
+  update();
+});
+</script>
+</body>
+</html>
